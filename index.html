@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bibbulmun Track Family Adventure | Your Journey Awaits</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
+    
+    <!-- Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/swiper@11/swiper-bundle.min.css" />
+    <script src="https://unpkg.com/swiper@11/swiper-bundle.min.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css" />
+    <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        forest: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            300: '#86efac',
+                            400: '#4ade80',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                            950: '#052e16'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        * { scroll-behavior: smooth; }
+        body { font-family: 'Inter', sans-serif; overflow-x: hidden; }
+        .font-display { font-family: 'Playfair Display', serif; }
+        .font-handwritten { font-family: 'Caveat', cursive; }
+        
+        .hero-parallax {
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+        
+        .trail-card {
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .trail-card:hover {
+            transform: translateY(-12px) scale(1.02);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        
+        .trail-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.4) 50%, transparent 100%);
+            z-index: 1;
+            transition: all 0.5s;
+        }
+        
+        .trail-card:hover::before {
+            background: linear-gradient(to top, rgba(20,83,45,0.9) 0%, rgba(20,83,45,0.5) 50%, transparent 100%);
+        }
+        
+        .gradient-animate {
+            background: linear-gradient(-45deg, #14532d, #166534, #15803d, #052e16);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .float { animation: float 6s ease-in-out infinite; }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .pulse-glow { animation: pulseGlow 2s ease-in-out infinite; }
+        
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(34, 197, 94, 0.4); }
+            50% { box-shadow: 0 0 40px rgba(34, 197, 94, 0.8); }
+        }
+        
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: #f0fdf4; }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(to bottom, #22c55e, #15803d); border-radius: 5px; }
+        
+        .modal {
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal-content {
+            transform: scale(0.9) translateY(50px);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .modal.active .modal-content {
+            transform: scale(1) translateY(0);
+        }
+        
+        .custom-checkbox {
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border: 2px solid #d1d5db;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            flex-shrink: 0;
+        }
+        
+        .custom-checkbox:checked {
+            background: linear-gradient(135deg, #22c55e, #15803d);
+            border-color: #22c55e;
+        }
+        
+        .custom-checkbox:checked::after {
+            content: '✓';
+            position: absolute;
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .progress-ring { transform: rotate(-90deg); }
+        .progress-ring-circle { transition: stroke-dashoffset 0.5s; }
+        
+        .swiper-pagination-bullet-active { background: #22c55e !important; }
+        .swiper-button-next, .swiper-button-prev { color: #22c55e !important; }
+        
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+        }
+        
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .loader {
+            position: fixed;
+            inset: 0;
+            background: #052e16;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.5s, visibility 0.5s;
+        }
+        
+        .loader.hidden { opacity: 0; visibility: hidden; }
+        
+        .img-zoom { overflow: hidden; }
+        .img-zoom img { transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1); }
+        .img-zoom:hover img { transform: scale(1.1); }
+        
+        @media print {
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body class="bg-forest-50">
+    <!-- Loading Screen -->
+    <div class="loader" id="loader">
+        <div class="text-center">
+            <div class="relative">
+                <div class="w-24 h-24 border-4 border-forest-700 border-t-forest-400 rounded-full animate-spin mx-auto"></div>
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <span class="text-4xl animate-pulse">🥾</span>
+                </div>
+            </div>
+            <p class="text-white mt-6 font-display text-2xl">Preparing your adventure...</p>
+            <p class="text-forest-400 mt-2 text-sm">Loading trail maps & packing lists</p>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 transition-all duration-500 no-print" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <a href="#" class="flex items-center space-x-3">
+                    <span class="text-3xl">🥾</span>
+                    <span class="font-display text-xl font-bold text-white">Bibbulmun Explorer</span>
+                </a>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#trails" class="text-white/90 hover:text-white transition font-medium">Trails</a>
+                    <a href="#map" class="text-white/90 hover:text-white transition font-medium">Map</a>
+                    <a href="#packing" class="text-white/90 hover:text-white transition font-medium">Packing List</a>
+                    <a href="#plan" class="text-white/90 hover:text-white transition font-medium">Plan Trip</a>
+                    <button onclick="scrollToPacking()" class="bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white px-5 py-2.5 rounded-full font-medium transition flex items-center space-x-2">
+                        <i data-lucide="check-square" class="w-4 h-4"></i>
+                        <span>My Checklist</span>
+                    </button>
+                </div>
+                <button class="md:hidden text-white" onclick="toggleMobileMenu()">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div class="fixed inset-0 z-40 bg-forest-950/95 backdrop-blur-lg transform translate-x-full transition-transform duration-500 no-print" id="mobileMenu">
+        <div class="flex flex-col items-center justify-center h-full space-y-8">
+            <a href="#trails" onclick="toggleMobileMenu()" class="text-white text-2xl font-display">Trails</a>
+            <a href="#map" onclick="toggleMobileMenu()" class="text-white text-2xl font-display">Map</a>
+            <a href="#packing" onclick="toggleMobileMenu()" class="text-white text-2xl font-display">Packing List</a>
+            <a href="#plan" onclick="toggleMobileMenu()" class="text-white text-2xl font-display">Plan Trip</a>
+            <button onclick="toggleMobileMenu()" class="absolute top-6 right-6 text-white">
+                <i data-lucide="x" class="w-8 h-8"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center justify-center overflow-hidden">
+        <div class="absolute inset-0">
+            <div class="absolute inset-0 bg-gradient-to-b from-forest-950/70 via-forest-900/50 to-forest-950/90 z-10"></div>
+            <img src="https://images.unsplash.com/photo-1448375240586-882707db888b?w=1920&q=80" alt="Karri Forest" class="w-full h-full object-cover">
+        </div>
+        
+        <div class="absolute top-1/4 left-10 text-6xl float opacity-50" style="animation-delay: 0s;">🍃</div>
+        <div class="absolute top-1/3 right-20 text-4xl float opacity-40" style="animation-delay: 1s;">🌿</div>
+        <div class="absolute bottom-1/3 left-1/4 text-5xl float opacity-30" style="animation-delay: 2s;">🌲</div>
+        
+        <div class="relative z-20 text-center px-4 max-w-5xl mx-auto">
+            <p class="font-handwritten text-forest-300 text-2xl md:text-3xl mb-4" data-aos="fade-down">Your family adventure begins here</p>
+            <h1 class="font-display text-5xl md:text-7xl lg:text-8xl font-bold text-white mb-6 leading-tight" data-aos="fade-up" data-aos-delay="200">
+                Discover the <span class="text-forest-400">Bibbulmun</span> Track
+            </h1>
+            <p class="text-xl md:text-2xl text-white/80 mb-10 max-w-3xl mx-auto" data-aos="fade-up" data-aos-delay="400">
+                1,000km of ancient forests, stunning coastlines, and unforgettable memories waiting for your family
+            </p>
+            
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4" data-aos="fade-up" data-aos-delay="600">
+                <a href="#trails" class="group bg-forest-500 hover:bg-forest-600 text-white px-8 py-4 rounded-full font-semibold text-lg transition-all duration-300 flex items-center space-x-3 pulse-glow">
+                    <span>Explore Trails</span>
+                    <i data-lucide="arrow-right" class="w-5 h-5 group-hover:translate-x-1 transition-transform"></i>
+                </a>
+                <a href="#map" class="glass text-white px-8 py-4 rounded-full font-semibold text-lg hover:bg-white/20 transition-all duration-300 flex items-center space-x-3">
+                    <i data-lucide="map" class="w-5 h-5"></i>
+                    <span>View Map</span>
+                </a>
+            </div>
+            
+            <div class="grid grid-cols-3 gap-8 mt-16 max-w-2xl mx-auto" data-aos="fade-up" data-aos-delay="800">
+                <div class="text-center">
+                    <p class="font-display text-4xl md:text-5xl font-bold text-forest-400">1000<span class="text-2xl">km</span></p>
+                    <p class="text-white/60 text-sm mt-1">Total Track</p>
+                </div>
+                <div class="text-center">
+                    <p class="font-display text-4xl md:text-5xl font-bold text-forest-400">49</p>
+                    <p class="text-white/60 text-sm mt-1">Campsites</p>
+                </div>
+                <div class="text-center">
+                    <p class="font-display text-4xl md:text-5xl font-bold text-forest-400">9</p>
+                    <p class="text-white/60 text-sm mt-1">Trail Towns</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 z-20">
+            <a href="#trails" class="flex flex-col items-center text-white/60 hover:text-white transition">
+                <span class="text-sm mb-2">Scroll to explore</span>
+                <i data-lucide="chevron-down" class="w-6 h-6 animate-bounce"></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- Why Bibbulmun Section -->
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16" data-aos="fade-up">
+                <p class="font-handwritten text-forest-600 text-2xl mb-2">Why families love it</p>
+                <h2 class="font-display text-4xl md:text-5xl font-bold text-forest-900">Perfect for Your First Overnight Adventure</h2>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="text-center p-8 rounded-3xl bg-forest-50 hover:bg-forest-100 transition" data-aos="fade-up" data-aos-delay="100">
+                    <div class="w-20 h-20 mx-auto mb-6 bg-forest-500 rounded-2xl flex items-center justify-center text-4xl">🏕️</div>
+                    <h3 class="font-display text-2xl font-bold text-forest-900 mb-3">Amazing Shelters</h3>
+                    <p class="text-forest-700">Free three-sided timber shelters with sleeping platforms, picnic tables, and toilets. First-come, first-served magic!</p>
+                </div>
+                
+                <div class="text-center p-8 rounded-3xl bg-forest-50 hover:bg-forest-100 transition" data-aos="fade-up" data-aos-delay="200">
+                    <div class="w-20 h-20 mx-auto mb-6 bg-forest-500 rounded-2xl flex items-center justify-center text-4xl">🌲</div>
+                    <h3 class="font-display text-2xl font-bold text-forest-900 mb-3">Ancient Forests</h3>
+                    <p class="text-forest-700">Walk among towering karri trees – the second tallest flowering trees on Earth. Your 8-year-old will feel like a hobbit!</p>
+                </div>
+                
+                <div class="text-center p-8 rounded-3xl bg-forest-50 hover:bg-forest-100 transition" data-aos="fade-up" data-aos-delay="300">
+                    <div class="w-20 h-20 mx-auto mb-6 bg-forest-500 rounded-2xl flex items-center justify-center text-4xl">🦘</div>
+                    <h3 class="font-display text-2xl font-bold text-forest-900 mb-3">Wildlife Encounters</h3>
+                    <p class="text-forest-700">Kangaroos, emus, bandicoots, and countless birds. Donnelly River Village has the tamest wildlife you'll ever meet!</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trail Options Section -->
+    <section id="trails" class="py-20 bg-gradient-to-b from-forest-100 to-forest-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16" data-aos="fade-up">
+                <p class="font-handwritten text-forest-600 text-2xl mb-2">Choose your adventure</p>
+                <h2 class="font-display text-4xl md:text-5xl font-bold text-forest-900 mb-4">Family-Friendly Trail Options</h2>
+                <p class="text-forest-700 max-w-2xl mx-auto text-lg">Hand-picked sections perfect for an 8-year-old, sorted by the wow-factor for your family</p>
+            </div>
+            
+            <!-- Trail Cards -->
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Trail 1: One Tree Bridge (RECOMMENDED) -->
+                <div class="trail-card relative rounded-3xl overflow-hidden cursor-pointer h-[500px] group" onclick="openTrailModal('oneTree')" data-aos="fade-up" data-aos-delay="100">
+                    <div class="absolute top-4 left-4 z-20 bg-yellow-400 text-yellow-900 px-4 py-1.5 rounded-full text-sm font-bold flex items-center space-x-1">
+                        <span>⭐</span>
+                        <span>TOP PICK</span>
+                    </div>
+                    <img src="https://images.unsplash.com/photo-1476231682828-37e571bc172f?w=800&q=80" alt="Karri Forest" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                    <div class="absolute inset-0 z-10 p-8 flex flex-col justify-end">
+                        <div class="flex items-center space-x-2 mb-3">
+                            <span class="bg-forest-500/80 text-white text-xs px-3 py-1 rounded-full">8km</span>
+                            <span class="bg-forest-500/80 text-white text-xs px-3 py-1 rounded-full">Moderate</span>
+                            <span class="bg-forest-500/80 text-white text-xs px-3 py-1 rounded-full">1 night</span>
+                        </div>
+                        <h3 class="font-display text-3xl font-bold text-white mb-2">One Tree Bridge → Boarding House</h3>
+                        <p class="text-white/80 mb-4">Towering karri forest, historic bridges, and the famous Bibbulmun halfway marker. Pure magic!</p>
+                        <div class="flex items-center text-forest-300 font-medium">
+                            <span>Explore this trail</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4 ml-2 group-hover:translate-x-2 transition-transform"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trail 2: Harris Dam -->
+                <div class="trail-card relative rounded-3xl overflow-hidden cursor-pointer h-[500px] group" onclick="openTrailModal('harrisDam')" data-aos="fade-up" data-aos-delay="200">
+                    <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=800&q=80" alt="Harris Dam" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                    <div class="absolute inset-0 z-10 p-8 flex flex-col justify-end">
+                        <div class="flex items-center space-x-2 mb-3">
+                            <span class="bg-forest-500/80 text-white text-xs px-3 py-1 rounded-full">6.4km return</span>
+                            <span class="bg-forest-500/80 text-white text-xs px-3 py-1 rounded-full">Easy</span>
+                            <span class="bg-forest-500/80 text-white text-xs px-3 py-1 rounded-full">1 night</span>
+                        </div>
+                        <h3 class="font-display text-3xl font-bold text-white mb-2">Harris Dam Loop</h3>
+                        <p class="text-white/80 mb-4">Easiest option! Beautiful dam views, wildflowers in spring, perfect beginner overnight.</p>
+                        <div class="flex items-center text-forest-300 font-medium">
+                            <span>Explore this trail</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4 ml-2 group-hover:translate-x-2 transition-transform"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trail 3: Murray River -->
+                <div class="trail-card relative rounded-3xl overflow-hidden cursor-pointer h-[500px] group" onclick="openTrailModal('murray')" data-aos="fade-up" data-aos-delay="300">
+                    <img src="https://images.unsplash.com/photo-1504893524553-b855bce32c67?w=800&q=80" alt="Murray River" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                    <div class="absolute inset-0 z-10 p-8 flex flex-col justify-end">
+                        <div class="flex items-center space-x-2 mb-3">
+                            <span class="bg-forest-500/80 text-white text-xs px-3 py-1 rounded-full">13km</span>
+                            <span class="bg-forest-500/80 text-white text-xs px-3 py-1 rounded-full">Moderate</span>
+                            <span class="bg-forest-500/80 text-white text-xs px-3 py-1 rounded-full">1 night</span>
+                        </div>
+                        <h3 class="font-display text-3xl font-bold text-white mb-2">Dwellingup → Murray River</h3>
+                        <p class="text-white/80 mb-4">Follow the scenic Murray River, closest to Perth, great intro to Bibbulmun magic.</p>
+                        <div class="flex items-center text-forest-300 font-medium">
+                            <span>Explore this trail</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4 ml-2 group-hover:translate-x-2 transition-transform"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Comparison Table -->
+            <div class="mt-16 bg-white rounded-3xl shadow-xl overflow-hidden" data-aos="fade-up" data-aos-delay="400">
+                <div class="bg-forest-800 text-white p-6">
+                    <h3 class="font-display text-2xl font-bold text-center">Quick Comparison: Which Trail is Right for You?</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-forest-50">
+                            <tr>
+                                <th class="px-6 py-4 text-left font-bold text-forest-900">Feature</th>
+                                <th class="px-6 py-4 text-center font-bold text-forest-900">⭐ One Tree Bridge</th>
+                                <th class="px-6 py-4 text-center font-bold text-forest-900">Harris Dam</th>
+                                <th class="px-6 py-4 text-center font-bold text-forest-900">Murray River</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-forest-100">
+                            <tr>
+                                <td class="px-6 py-4 font-medium text-forest-800">Distance</td>
+                                <td class="px-6 py-4 text-center">8km one-way</td>
+                                <td class="px-6 py-4 text-center">6.4km return</td>
+                                <td class="px-6 py-4 text-center">13km one-way</td>
+                            </tr>
+                            <tr class="bg-forest-50/50">
+                                <td class="px-6 py-4 font-medium text-forest-800">Drive from Mandurah</td>
+                                <td class="px-6 py-4 text-center">3.5 hours</td>
+                                <td class="px-6 py-4 text-center">2 hours</td>
+                                <td class="px-6 py-4 text-center text-forest-600 font-semibold">1 hour ✨</td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 font-medium text-forest-800">Difficulty for 8yo</td>
+                                <td class="px-6 py-4 text-center">⭐⭐⭐ Moderate</td>
+                                <td class="px-6 py-4 text-center text-forest-600 font-semibold">⭐⭐ Easy ✨</td>
+                                <td class="px-6 py-4 text-center">⭐⭐⭐ Moderate</td>
+                            </tr>
+                            <tr class="bg-forest-50/50">
+                                <td class="px-6 py-4 font-medium text-forest-800">Scenery Rating</td>
+                                <td class="px-6 py-4 text-center text-yellow-500 font-semibold">★★★★★ Best!</td>
+                                <td class="px-6 py-4 text-center">★★★★☆</td>
+                                <td class="px-6 py-4 text-center">★★★★☆</td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 font-medium text-forest-800">Car Shuffle Needed?</td>
+                                <td class="px-6 py-4 text-center">Yes (or out-back)</td>
+                                <td class="px-6 py-4 text-center text-forest-600 font-semibold">No ✨</td>
+                                <td class="px-6 py-4 text-center">Yes (or out-back)</td>
+                            </tr>
+                            <tr class="bg-forest-50/50">
+                                <td class="px-6 py-4 font-medium text-forest-800">Best For</td>
+                                <td class="px-6 py-4 text-center text-sm">Wow-factor, karri giants, unforgettable photos</td>
+                                <td class="px-6 py-4 text-center text-sm">First-timers, nervous parents, wildflowers</td>
+                                <td class="px-6 py-4 text-center text-sm">Quick getaway, riverside camping</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="p-6 bg-yellow-50 border-t border-yellow-100">
+                    <p class="text-center text-forest-700">
+                        <span class="font-bold">💡 Our Recommendation:</span> 
+                        If this is your first overnight hike, start with <strong>Harris Dam</strong> to build confidence. 
+                        For the ultimate experience, <strong>One Tree Bridge</strong> will blow your minds!
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Map Section -->
+    <section id="map" class="py-20 bg-forest-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12" data-aos="fade-up">
+                <p class="font-handwritten text-forest-400 text-2xl mb-2">Plan your route</p>
+                <h2 class="font-display text-4xl md:text-5xl font-bold text-white mb-4">Interactive Trail Map</h2>
+                <p class="text-forest-200 max-w-2xl mx-auto">Click on markers to see trail details, photos, and driving directions from Mandurah</p>
+            </div>
+            
+            <div class="rounded-3xl overflow-hidden shadow-2xl" data-aos="fade-up" data-aos-delay="200">
+                <div id="trailMap" class="h-[500px] w-full"></div>
+            </div>
+            
+            <div class="flex flex-wrap justify-center gap-6 mt-8" data-aos="fade-up" data-aos-delay="300">
+                <div class="flex items-center space-x-2 text-white">
+                    <div class="w-4 h-4 rounded-full bg-yellow-400"></div>
+                    <span>Recommended Trail</span>
+                </div>
+                <div class="flex items-center space-x-2 text-white">
+                    <div class="w-4 h-4 rounded-full bg-forest-400"></div>
+                    <span>Trail Options</span>
+                </div>
+                <div class="flex items-center space-x-2 text-white">
+                    <div class="w-4 h-4 rounded-full bg-blue-400"></div>
+                    <span>Home (Mandurah)</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Packing List Section -->
+    <section id="packing" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Safety Alert -->
+            <div class="mb-12 max-w-4xl mx-auto" data-aos="fade-up">
+                <div class="bg-gradient-to-r from-red-50 to-orange-50 border-l-4 border-red-500 rounded-r-2xl p-6">
+                    <div class="flex items-start space-x-4">
+                        <div class="flex-shrink-0 text-3xl">⚠️</div>
+                        <div>
+                            <h3 class="font-bold text-red-800 text-lg mb-2">Important Safety Information</h3>
+                            <ul class="text-red-700 space-y-1 text-sm">
+                                <li>• <strong>Mobile coverage is unreliable</strong> – don't rely on your phone for emergencies</li>
+                                <li>• <strong>Fill in campsite logbooks</strong> – this helps search & rescue find you if needed</li>
+                                <li>• <strong>Leave trip details</strong> with someone at home (start/end points, dates)</li>
+                                <li>• <strong>Consider hiring a PLB</strong> (Personal Locator Beacon) from the Bibbulmun Track Foundation</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Emergency Card -->
+            <div class="mb-12 max-w-4xl mx-auto" data-aos="fade-up" data-aos-delay="100">
+                <div class="bg-white border-2 border-forest-200 rounded-2xl p-6 shadow-lg">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-display text-xl font-bold text-forest-900">🆘 Emergency Card (Screenshot This!)</h3>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-4 text-sm">
+                        <div class="space-y-2">
+                            <p><strong>Emergency:</strong> <span class="text-red-600 font-bold text-lg">000</span></p>
+                            <p><strong>Bibbulmun Track Foundation:</strong> (08) 9481 0551</p>
+                            <p><strong>DBCA (Parks & Wildlife):</strong> (08) 9219 9000</p>
+                        </div>
+                        <div class="space-y-2">
+                            <p><strong>Donnelly River Village:</strong> (08) 9772 1244</p>
+                            <p><strong>Collie Hospital:</strong> (08) 9734 1222</p>
+                            <p><strong>Track Conditions:</strong> bibbulmuntrack.org.au</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gear Rental Banner -->
+            <div class="mb-12 max-w-4xl mx-auto" data-aos="fade-up" data-aos-delay="150">
+                <div class="bg-gradient-to-r from-forest-600 to-forest-700 rounded-2xl p-6 text-white">
+                    <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                        <div>
+                            <h3 class="font-display text-xl font-bold mb-1">🎒 Don't Have All the Gear?</h3>
+                            <p class="text-forest-100">The Bibbulmun Track Foundation hires backpacks, sleeping bags, mats, stoves, tents & PLBs!</p>
+                        </div>
+                        <a href="https://www.bibbulmuntrack.org.au/trip-planner/equipment-hire/" target="_blank" class="flex-shrink-0 bg-white text-forest-700 px-6 py-3 rounded-full font-semibold hover:bg-forest-50 transition flex items-center space-x-2">
+                            <span>Hire Gear</span>
+                            <i data-lucide="external-link" class="w-4 h-4"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mb-16" data-aos="fade-up">
+                <p class="font-handwritten text-forest-600 text-2xl mb-2">Don't forget anything</p>
+                <h2 class="font-display text-4xl md:text-5xl font-bold text-forest-900 mb-4">Family Packing Checklist</h2>
+                <p class="text-forest-700 max-w-2xl mx-auto">Interactive checklist for each family member. Your progress is saved automatically!</p>
+            </div>
+            
+            <!-- Family Member Tabs -->
+            <div class="flex flex-wrap justify-center gap-4 mb-12" data-aos="fade-up" data-aos-delay="100">
+                <button onclick="switchPackingTab('dad')" id="tab-dad" class="packing-tab active flex items-center space-x-3 px-6 py-4 rounded-2xl bg-forest-500 text-white transition font-medium">
+                    <span class="text-3xl">👨</span>
+                    <div class="text-left">
+                        <p class="font-bold">Dad (Mat)</p>
+                        <p class="text-sm opacity-80" id="progress-dad">0% packed</p>
+                        <p class="text-xs opacity-60">~12-15kg pack</p>
+                    </div>
+                </button>
+                <button onclick="switchPackingTab('mum')" id="tab-mum" class="packing-tab flex items-center space-x-3 px-6 py-4 rounded-2xl bg-forest-100 hover:bg-forest-200 transition font-medium">
+                    <span class="text-3xl">👩</span>
+                    <div class="text-left">
+                        <p class="font-bold text-forest-900">Mum</p>
+                        <p class="text-sm text-forest-600" id="progress-mum">0% packed</p>
+                        <p class="text-xs text-forest-500">~10-12kg pack</p>
+                    </div>
+                </button>
+                <button onclick="switchPackingTab('daughter')" id="tab-daughter" class="packing-tab flex items-center space-x-3 px-6 py-4 rounded-2xl bg-forest-100 hover:bg-forest-200 transition font-medium">
+                    <span class="text-3xl">👧</span>
+                    <div class="text-left">
+                        <p class="font-bold text-forest-900">Daughter (8)</p>
+                        <p class="text-sm text-forest-600" id="progress-daughter">0% packed</p>
+                        <p class="text-xs text-orange-500 font-medium">Max 5-6kg! ⚠️</p>
+                    </div>
+                </button>
+                <button onclick="switchPackingTab('shared')" id="tab-shared" class="packing-tab flex items-center space-x-3 px-6 py-4 rounded-2xl bg-forest-100 hover:bg-forest-200 transition font-medium">
+                    <span class="text-3xl">🏕️</span>
+                    <div class="text-left">
+                        <p class="font-bold text-forest-900">Shared Gear</p>
+                        <p class="text-sm text-forest-600" id="progress-shared">0% packed</p>
+                        <p class="text-xs text-forest-500">Split between adults</p>
+                    </div>
+                </button>
+            </div>
+            
+            <!-- Packing Lists Content -->
+            <div id="packingContent" class="max-w-4xl mx-auto" data-aos="fade-up" data-aos-delay="200"></div>
+            
+            <!-- Overall Progress -->
+            <div class="mt-12 text-center" data-aos="fade-up" data-aos-delay="300">
+                <div class="flex flex-wrap items-center justify-center gap-4">
+                    <div class="inline-flex items-center space-x-4 bg-forest-100 px-8 py-4 rounded-2xl">
+                        <svg class="progress-ring w-16 h-16">
+                            <circle class="text-forest-200" stroke-width="6" stroke="currentColor" fill="transparent" r="26" cx="32" cy="32"/>
+                            <circle id="overallProgressRing" class="progress-ring-circle text-forest-500" stroke-width="6" stroke="currentColor" fill="transparent" r="26" cx="32" cy="32" stroke-dasharray="163.36" stroke-dashoffset="163.36"/>
+                        </svg>
+                        <div class="text-left">
+                            <p class="text-forest-600 text-sm">Overall Progress</p>
+                            <p class="font-display text-3xl font-bold text-forest-900" id="overallProgressText">0%</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-3">
+                        <button onclick="printChecklist()" class="flex items-center space-x-2 bg-white border border-forest-300 text-forest-700 px-5 py-3 rounded-xl hover:bg-forest-50 transition">
+                            <i data-lucide="printer" class="w-5 h-5"></i>
+                            <span>Print List</span>
+                        </button>
+                        <button onclick="resetChecklist()" class="flex items-center space-x-2 bg-red-50 border border-red-200 text-red-600 px-5 py-3 rounded-xl hover:bg-red-100 transition">
+                            <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+                            <span>Reset All</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Best Time to Go Section -->
+    <section id="plan" class="py-20 gradient-animate">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16" data-aos="fade-up">
+                <p class="font-handwritten text-forest-300 text-2xl mb-2">Timing is everything</p>
+                <h2 class="font-display text-4xl md:text-5xl font-bold text-white mb-4">When Should You Go?</h2>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6" data-aos="fade-up" data-aos-delay="200">
+                <div class="bg-white/10 backdrop-blur-sm rounded-3xl p-6 border-2 border-yellow-400/50 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 bg-yellow-400 text-yellow-900 px-4 py-1 rounded-bl-xl text-sm font-bold">BEST</div>
+                    <div class="text-5xl mb-4">🍂</div>
+                    <h3 class="font-display text-2xl font-bold text-white mb-2">Late April - May</h3>
+                    <p class="text-white/80 text-sm mb-4">Perfect autumn weather, 12-20°C, minimal rain, stunning colours</p>
+                    <div class="flex items-center space-x-1">
+                        <span class="text-yellow-400">★★★★★</span>
+                    </div>
+                </div>
+                
+                <div class="bg-white/10 backdrop-blur-sm rounded-3xl p-6">
+                    <div class="text-5xl mb-4">🌸</div>
+                    <h3 class="font-display text-2xl font-bold text-white mb-2">September - October</h3>
+                    <p class="text-white/80 text-sm mb-4">Wildflower season! Longer days, warming temps 10-18°C</p>
+                    <div class="flex items-center space-x-1">
+                        <span class="text-yellow-400">★★★★</span><span class="text-white/30">★</span>
+                    </div>
+                </div>
+                
+                <div class="bg-white/10 backdrop-blur-sm rounded-3xl p-6">
+                    <div class="text-5xl mb-4">🌧️</div>
+                    <h3 class="font-display text-2xl font-bold text-white mb-2">June - August</h3>
+                    <p class="text-white/80 text-sm mb-4">Cooler, wetter, but atmospheric. Karri forest canopy protects you!</p>
+                    <div class="flex items-center space-x-1">
+                        <span class="text-yellow-400">★★★</span><span class="text-white/30">★★</span>
+                    </div>
+                </div>
+                
+                <div class="bg-red-500/20 backdrop-blur-sm rounded-3xl p-6 border border-red-400/30">
+                    <div class="text-5xl mb-4">🔥</div>
+                    <h3 class="font-display text-2xl font-bold text-white mb-2">December - March</h3>
+                    <p class="text-white/80 text-sm mb-4">Too hot! High bushfire risk, campfire bans. Not recommended.</p>
+                    <div class="flex items-center space-x-1">
+                        <span class="text-red-400">AVOID</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-12 text-center" data-aos="fade-up" data-aos-delay="300">
+                <div class="inline-block bg-white/10 backdrop-blur-sm rounded-2xl px-8 py-4 border border-white/20">
+                    <p class="text-forest-200 mb-1">🎒 Pro Tip</p>
+                    <p class="text-white font-medium">April school holidays align perfectly with the best hiking conditions!</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trip Date & Timeline Section -->
+    <section class="py-20 bg-forest-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Trip Date Countdown -->
+            <div class="mb-20" data-aos="fade-up">
+                <div class="bg-white rounded-3xl shadow-xl p-8 max-w-2xl mx-auto text-center">
+                    <h3 class="font-display text-2xl font-bold text-forest-900 mb-4">📅 Set Your Trip Date</h3>
+                    <p class="text-forest-600 mb-6">Pick your adventure date and watch the countdown!</p>
+                    <input type="date" id="tripDate" class="w-full max-w-xs mx-auto px-6 py-3 border-2 border-forest-200 rounded-xl text-center text-lg focus:border-forest-500 focus:ring-2 focus:ring-forest-200 outline-none transition" onchange="updateCountdown()">
+                    <div id="countdownDisplay" class="mt-6 hidden">
+                        <p class="text-forest-600 mb-3">Your adventure begins in...</p>
+                        <div class="flex justify-center gap-4">
+                            <div class="bg-forest-100 rounded-xl p-4 min-w-[80px]">
+                                <p class="font-display text-3xl font-bold text-forest-800" id="countdownDays">0</p>
+                                <p class="text-forest-600 text-sm">days</p>
+                            </div>
+                            <div class="bg-forest-100 rounded-xl p-4 min-w-[80px]">
+                                <p class="font-display text-3xl font-bold text-forest-800" id="countdownHours">0</p>
+                                <p class="text-forest-600 text-sm">hours</p>
+                            </div>
+                            <div class="bg-forest-100 rounded-xl p-4 min-w-[80px]">
+                                <p class="font-display text-3xl font-bold text-forest-800" id="countdownMins">0</p>
+                                <p class="text-forest-600 text-sm">mins</p>
+                            </div>
+                        </div>
+                        <p class="text-forest-500 text-sm mt-4" id="countdownMessage"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- What to Expect Timeline -->
+            <div class="mb-20" data-aos="fade-up">
+                <div class="text-center mb-12">
+                    <p class="font-handwritten text-forest-600 text-2xl mb-2">Day by day</p>
+                    <h2 class="font-display text-4xl font-bold text-forest-900">What to Expect on Your Trip</h2>
+                </div>
+                <div class="max-w-4xl mx-auto">
+                    <div class="relative">
+                        <div class="absolute left-8 top-0 bottom-0 w-0.5 bg-forest-200 hidden md:block"></div>
+                        
+                        <div class="flex gap-6 mb-8">
+                            <div class="flex-shrink-0 w-16 h-16 bg-forest-500 rounded-full flex items-center justify-center text-white font-bold text-xl shadow-lg">D1</div>
+                            <div class="bg-white rounded-2xl p-6 shadow-lg flex-1">
+                                <h4 class="font-display text-xl font-bold text-forest-900 mb-2">🌅 Day 1: The Adventure Begins</h4>
+                                <div class="space-y-2 text-forest-700">
+                                    <p><strong>Morning:</strong> Leave Mandurah early (aim for 7am departure)</p>
+                                    <p><strong>Mid-morning:</strong> Arrive at trailhead, car shuffle if needed, final pack check</p>
+                                    <p><strong>11am-4pm:</strong> Hike to campsite (allow 4-5 hours with an 8-year-old, including breaks)</p>
+                                    <p><strong>Evening:</strong> Set up camp, explore shelter, cook dinner, stargaze! 🌟</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex gap-6">
+                            <div class="flex-shrink-0 w-16 h-16 bg-forest-600 rounded-full flex items-center justify-center text-white font-bold text-xl shadow-lg">D2</div>
+                            <div class="bg-white rounded-2xl p-6 shadow-lg flex-1">
+                                <h4 class="font-display text-xl font-bold text-forest-900 mb-2">🏡 Day 2: Heading Home</h4>
+                                <div class="space-y-2 text-forest-700">
+                                    <p><strong>6-7am:</strong> Wake with the birds! Morning coffee/tea, breakfast</p>
+                                    <p><strong>8-9am:</strong> Pack up camp (leave no trace!), fill in logbook</p>
+                                    <p><strong>Morning:</strong> Hike out to car - take your time, enjoy final views</p>
+                                    <p><strong>Afternoon:</strong> Celebratory lunch in nearby town, drive home as heroes! 🏆</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Testimonials -->
+            <div class="text-center mb-16" data-aos="fade-up">
+                <p class="font-handwritten text-forest-600 text-2xl mb-2">From fellow adventurers</p>
+                <h2 class="font-display text-4xl font-bold text-forest-900 mb-4">What Families Say</h2>
+            </div>
+            
+            <div class="swiper testimonial-swiper" data-aos="fade-up" data-aos-delay="200">
+                <div class="swiper-wrapper pb-12">
+                    <div class="swiper-slide">
+                        <div class="bg-white rounded-3xl p-8 shadow-lg mx-4">
+                            <div class="flex items-center space-x-1 mb-4 text-yellow-400">★★★★★</div>
+                            <p class="text-forest-700 text-lg mb-6 italic">"We didn't rate our chances of completing it as very high, but we figured we would enjoy any part that we did complete... and we completed the whole thing!"</p>
+                            <div class="flex items-center space-x-4">
+                                <div class="w-12 h-12 bg-forest-200 rounded-full flex items-center justify-center text-2xl">👨‍👩‍👧‍👦</div>
+                                <div>
+                                    <p class="font-bold text-forest-900">Family End-to-Ender</p>
+                                    <p class="text-forest-600 text-sm">Kids aged 6 & 9 • Bibbulmun Track Foundation</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="swiper-slide">
+                        <div class="bg-white rounded-3xl p-8 shadow-lg mx-4">
+                            <div class="flex items-center space-x-1 mb-4 text-yellow-400">★★★★★</div>
+                            <p class="text-forest-700 text-lg mb-6 italic">"This is exactly what I came here for - loving just meandering along at a gentle pace. The towering Karri trees were in full view... the forest lit up in bright shades of green."</p>
+                            <div class="flex items-center space-x-4">
+                                <div class="w-12 h-12 bg-forest-200 rounded-full flex items-center justify-center text-2xl">📸</div>
+                                <div>
+                                    <p class="font-bold text-forest-900">The Life of Py</p>
+                                    <p class="text-forest-600 text-sm">Tom Road to Boarding House Section</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="swiper-slide">
+                        <div class="bg-white rounded-3xl p-8 shadow-lg mx-4">
+                            <div class="flex items-center space-x-1 mb-4 text-yellow-400">★★★★★</div>
+                            <p class="text-forest-700 text-lg mb-6 italic">"The Bibbulmun offers a good thru hiking experience without the headaches... shelters approximately every 20km, few navigational issues, simple resupply, and relatively mild terrain."</p>
+                            <div class="flex items-center space-x-4">
+                                <div class="w-12 h-12 bg-forest-200 rounded-full flex items-center justify-center text-2xl">🏆</div>
+                                <div>
+                                    <p class="font-bold text-forest-900">The Adventure Gene</p>
+                                    <p class="text-forest-600 text-sm">Tom & Maddie • 40,000km+ hiking experience</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="swiper-pagination"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quick Start Summary -->
+    <section class="py-16 bg-white">
+        <div class="max-w-4xl mx-auto px-4">
+            <div class="text-center mb-10" data-aos="fade-up">
+                <p class="font-handwritten text-forest-600 text-2xl mb-2">TL;DR</p>
+                <h2 class="font-display text-3xl md:text-4xl font-bold text-forest-900">Quick Start Summary</h2>
+            </div>
+            
+            <div class="bg-white rounded-3xl shadow-xl overflow-hidden border border-forest-100" data-aos="fade-up" data-aos-delay="100">
+                <div class="bg-gradient-to-r from-forest-600 to-forest-700 text-white p-6">
+                    <h3 class="font-display text-xl font-bold">Your Family Bibbulmun Adventure at a Glance</h3>
+                </div>
+                <div class="p-6 space-y-4">
+                    <div class="flex items-start space-x-4 p-4 bg-yellow-50 rounded-xl border border-yellow-200">
+                        <span class="text-2xl">⭐</span>
+                        <div>
+                            <p class="font-bold text-forest-900">Best Trail: One Tree Bridge → Boarding House</p>
+                            <p class="text-forest-600 text-sm">8km through stunning karri forest, perfect for your 8-year-old</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-4 p-4 bg-forest-50 rounded-xl">
+                        <span class="text-2xl">📅</span>
+                        <div>
+                            <p class="font-bold text-forest-900">Best Time: Late April or September-October</p>
+                            <p class="text-forest-600 text-sm">Cool but not cold, minimal rain, perfect hiking weather</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-4 p-4 bg-forest-50 rounded-xl">
+                        <span class="text-2xl">🚗</span>
+                        <div>
+                            <p class="font-bold text-forest-900">Drive: 3.5 hours from Mandurah</p>
+                            <p class="text-forest-600 text-sm">Via Bunbury, Donnybrook, Bridgetown to Graphite Road</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-4 p-4 bg-forest-50 rounded-xl">
+                        <span class="text-2xl">💰</span>
+                        <div>
+                            <p class="font-bold text-forest-900">Estimated Costs</p>
+                            <div class="text-forest-600 text-sm mt-1 grid grid-cols-2 gap-2">
+                                <span>• Fuel (return): ~$120-150</span>
+                                <span>• Food: ~$50-80</span>
+                                <span>• Gear hire (if needed): ~$50-100</span>
+                                <span>• Map: ~$15</span>
+                            </div>
+                            <p class="text-forest-700 text-sm font-medium mt-2">Total estimate: $200-350 for a priceless family memory!</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="p-6 bg-forest-50 border-t border-forest-100">
+                    <p class="text-center text-forest-600 mb-4">Share this plan with your family:</p>
+                    <div class="flex flex-wrap justify-center gap-3">
+                        <button onclick="shareViaEmail()" class="flex items-center space-x-2 bg-white border border-forest-200 px-4 py-2 rounded-full hover:bg-forest-100 transition">
+                            <i data-lucide="mail" class="w-4 h-4 text-forest-600"></i>
+                            <span class="text-forest-700 text-sm">Email Plan</span>
+                        </button>
+                        <button onclick="copyLink()" class="flex items-center space-x-2 bg-white border border-forest-200 px-4 py-2 rounded-full hover:bg-forest-100 transition">
+                            <i data-lucide="link" class="w-4 h-4 text-forest-600"></i>
+                            <span class="text-forest-700 text-sm">Copy Link</span>
+                        </button>
+                        <button onclick="window.print()" class="flex items-center space-x-2 bg-white border border-forest-200 px-4 py-2 rounded-full hover:bg-forest-100 transition">
+                            <i data-lucide="printer" class="w-4 h-4 text-forest-600"></i>
+                            <span class="text-forest-700 text-sm">Print Page</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action -->
+    <section class="py-20 bg-forest-900 relative overflow-hidden no-print">
+        <div class="absolute inset-0 opacity-10">
+            <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1920&q=80" alt="" class="w-full h-full object-cover">
+        </div>
+        <div class="max-w-4xl mx-auto px-4 text-center relative z-10">
+            <h2 class="font-display text-4xl md:text-5xl font-bold text-white mb-6" data-aos="fade-up">Ready to Create Memories?</h2>
+            <p class="text-forest-200 text-xl mb-10" data-aos="fade-up" data-aos-delay="200">Your family adventure on the Bibbulmun Track awaits. Start planning today!</p>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4" data-aos="fade-up" data-aos-delay="300">
+                <button onclick="scrollToPacking()" class="bg-forest-500 hover:bg-forest-600 text-white px-8 py-4 rounded-full font-semibold text-lg transition flex items-center space-x-3">
+                    <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+                    <span>Open Packing Checklist</span>
+                </button>
+                <a href="https://www.bibbulmuntrack.org.au/" target="_blank" class="border-2 border-white/30 hover:border-white/60 text-white px-8 py-4 rounded-full font-semibold text-lg transition flex items-center space-x-3">
+                    <i data-lucide="external-link" class="w-5 h-5"></i>
+                    <span>Official Track Website</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-forest-950 text-forest-200 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-3 mb-4">
+                        <span class="text-3xl">🥾</span>
+                        <span class="font-display text-xl font-bold text-white">Bibbulmun Explorer</span>
+                    </div>
+                    <p class="text-forest-400">Your family's gateway to Western Australia's most iconic walking trail.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-white mb-4">Quick Links</h4>
+                    <ul class="space-y-2 text-forest-400">
+                        <li><a href="#trails" class="hover:text-white transition">Trail Options</a></li>
+                        <li><a href="#map" class="hover:text-white transition">Interactive Map</a></li>
+                        <li><a href="#packing" class="hover:text-white transition">Packing Lists</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-white mb-4">Official Resources</h4>
+                    <ul class="space-y-2 text-forest-400">
+                        <li><a href="https://www.bibbulmuntrack.org.au/" target="_blank" class="hover:text-white transition">Bibbulmun Track Foundation</a></li>
+                        <li><a href="https://www.bibbulmuntrack.org.au/trip-planner/equipment-hire/" target="_blank" class="hover:text-white transition">Equipment Hire</a></li>
+                        <li><a href="https://www.bibbulmuntrack.org.au/trip-planner/track-conditions/" target="_blank" class="hover:text-white transition">Track Conditions</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-white mb-4">Emergency</h4>
+                    <p class="text-2xl font-bold text-red-400 mb-2">000</p>
+                    <p class="text-forest-400 text-sm">Mobile coverage is unreliable on the track. Consider hiring a PLB.</p>
+                </div>
+            </div>
+            <div class="border-t border-forest-800 mt-12 pt-8 text-center text-forest-500">
+                <p>Made with 💚 for your family adventure</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Trail Detail Modal -->
+    <div id="trailModal" class="modal fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closeTrailModal()"></div>
+        <div class="modal-content relative bg-white rounded-3xl max-w-5xl w-full max-h-[90vh] overflow-y-auto">
+            <button onclick="closeTrailModal()" class="absolute top-4 right-4 z-10 bg-white/90 hover:bg-white rounded-full p-2 shadow-lg">
+                <i data-lucide="x" class="w-6 h-6 text-forest-900"></i>
+            </button>
+            <div id="trailModalContent"></div>
+        </div>
+    </div>
+
+    <!-- Floating Buttons -->
+    <button onclick="scrollToPacking()" class="fixed bottom-6 right-6 z-40 bg-forest-500 hover:bg-forest-600 text-white p-4 rounded-full shadow-2xl transition-all hover:scale-110 flex items-center space-x-2 no-print" id="checklistFab">
+        <i data-lucide="clipboard-check" class="w-6 h-6"></i>
+        <span class="hidden sm:inline font-medium pr-2">My Checklist</span>
+    </button>
+    
+    <button onclick="scrollToTop()" id="scrollTopBtn" class="fixed bottom-6 left-6 z-40 bg-forest-800 hover:bg-forest-900 text-white p-3 rounded-full shadow-2xl transition-all opacity-0 invisible no-print">
+        <i data-lucide="chevron-up" class="w-6 h-6"></i>
+    </button>
+
+    <script>
+        // Trail Data
+        const trailData = {
+            oneTree: {
+                name: "One Tree Bridge → Boarding House",
+                tagline: "The Ultimate Family Karri Experience",
+                distance: "8km one-way",
+                difficulty: "Moderate",
+                duration: "1 night",
+                driveFromMandurah: "3.5 hours via Bunbury & Bridgetown",
+                highlights: [
+                    "Towering karri forest - second tallest flowering trees on Earth",
+                    "Historic One Tree Bridge (built 1904 from a single fallen karri tree)",
+                    "Famous Bibbulmun Track halfway marker - great photo op!",
+                    "Beautiful Donnelly River crossings",
+                    "Moss-covered logs and magical forest tunnels",
+                    "Relatively flat terrain perfect for 8-year-olds"
+                ],
+                images: [
+                    { url: "https://images.unsplash.com/photo-1476231682828-37e571bc172f?w=800&q=80", caption: "Towering Karri Forest" },
+                    { url: "https://images.unsplash.com/photo-1448375240586-882707db888b?w=800&q=80", caption: "Morning mist in the forest" },
+                    { url: "https://images.unsplash.com/photo-1502082553048-f009c37129b9?w=800&q=80", caption: "Ancient tree trunks" },
+                    { url: "https://images.unsplash.com/photo-1473448912268-2022ce9509d8?w=800&q=80", caption: "Forest trail" }
+                ],
+                shelter: { name: "Boarding House Campsite", features: ["Three-sided timber shelter", "Sleeping platforms", "Picnic tables", "Long-drop toilet", "Rainwater tank", "Tent sites available"] },
+                directions: ["From Mandurah, head south on Forrest Highway towards Bunbury", "Continue to Donnybrook, then Bridgetown via South Western Highway", "Take Brockman Highway towards Nannup", "Turn onto Graphite Road to One Tree Bridge Recreation Site", "Shuttle to Boarding House start via Paganini Road (~15 min drive)"],
+                tips: ["Walk north towards One Tree Bridge for the best finale views", "Allow 4-5 hours with an 8-year-old (including breaks)", "The karri forest canopy provides great shade even on warmer days", "Pack extra snacks - hungry kids = grumpy kids!"],
+                blogLinks: [
+                    { name: "The Life of Py - Tom Road to Boarding House", url: "https://www.thelifeofpy.com/bibbulmun-track-boarding-house" },
+                    { name: "The Adventure Gene - Trip Report", url: "https://theadventuregene.com/bibbulmun-track-trip-report/" },
+                    { name: "Official Track Info", url: "https://www.bibbulmuntrack.org.au/trip-planner/track-sections/donnelly-river/" }
+                ],
+                mapCoords: [-34.3833, 115.9500]
+            },
+            harrisDam: {
+                name: "Harris Dam Loop",
+                tagline: "Perfect Beginner Overnight",
+                distance: "6.4km return",
+                difficulty: "Easy",
+                duration: "1 night",
+                driveFromMandurah: "2 hours via Bunbury",
+                highlights: ["Easiest family-friendly overnight option", "Beautiful Harris Dam and Lake Ballingall views", "Mixed jarrah and marri forest", "Incredible wildflowers in spring (September-October)", "Perrin Lookout with panoramic views", "No car shuffle needed - out and back"],
+                images: [
+                    { url: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=800&q=80", caption: "Dam views" },
+                    { url: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=800&q=80", caption: "Forest trail" },
+                    { url: "https://images.unsplash.com/photo-1518173946687-a4c932f5e822?w=800&q=80", caption: "Wildflowers" },
+                    { url: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800&q=80", caption: "Morning light" }
+                ],
+                shelter: { name: "Harris Dam Campsite", features: ["Timber shelter (sleeps 12)", "Picnic area near dam", "Long-drop toilet", "Rainwater tank", "Great for first-timers"] },
+                directions: ["From Mandurah, head south on Forrest Highway towards Bunbury", "Take the turnoff to Collie", "Follow signs to Harris Dam from Collie town centre", "Park at Harris Dam Picnic Area"],
+                tips: ["Perfect for testing gear before longer hikes", "Allow 2-3 hours walking each way with kids", "Great swimming spot at the dam in warmer months", "Register your group if 8+ people"],
+                blogLinks: [
+                    { name: "Trails WA - Harris Dam Walk", url: "https://trailswa.com.au/trails/trail/harris-dam-to-harris-campsite" },
+                    { name: "The Life of Py - Harris Dam to Collie", url: "https://www.thelifeofpy.com/bibbulmun-track-collie" },
+                    { name: "Official Collie Section Info", url: "https://www.bibbulmuntrack.org.au/trip-planner/track-sections/collie/" }
+                ],
+                mapCoords: [-33.3667, 116.1500]
+            },
+            murray: {
+                name: "Dwellingup → Murray River",
+                tagline: "Closest to Perth, Classic Bibbulmun",
+                distance: "13km one-way",
+                difficulty: "Moderate",
+                duration: "1 night",
+                driveFromMandurah: "1 hour via Pinjarra",
+                highlights: ["Closest section to Perth/Mandurah - easy access!", "Follows the beautiful Murray River valley", "Jarrah and marri forests with melaleuca thickets", "Murray Campsite is right on the riverbank - magic!", "Option to catch the Hotham Valley Railway (train drop-off)", "Great introduction to Bibbulmun Track culture"],
+                images: [
+                    { url: "https://images.unsplash.com/photo-1504893524553-b855bce32c67?w=800&q=80", caption: "Murray River" },
+                    { url: "https://images.unsplash.com/photo-1511497584788-876760111969?w=800&q=80", caption: "Forest morning" },
+                    { url: "https://images.unsplash.com/photo-1542273917363-3b1817f69a2d?w=800&q=80", caption: "Walking trail" },
+                    { url: "https://images.unsplash.com/photo-1426604966848-d7adac402bff?w=800&q=80", caption: "River reflections" }
+                ],
+                shelter: { name: "Murray Campsite", features: ["Stunning riverside location", "Three-sided shelter", "Wake up to misty river views", "Tent sites with river views", "Classic Bibbulmun experience"] },
+                directions: ["From Mandurah, head east to Pinjarra", "Continue to Dwellingup (about 1 hour total)", "Park in Dwellingup town centre", "Start from Dwellingup Trails & Visitor Centre"],
+                tips: ["Dwellingup has great cafes for pre/post hike treats", "Consider the Hotham Valley Railway for a fun start", "Murray Campsite is famous for morning mist - bring camera!", "This section can be muddy in winter"],
+                blogLinks: [
+                    { name: "The Life of Py - Swamp Oak to Murray", url: "https://www.thelifeofpy.com/bibbulmun-track-murray" },
+                    { name: "Dwellingup Tourism", url: "https://dwellingup.destinationmurray.com.au/" },
+                    { name: "Official Dwellingup Section", url: "https://www.bibbulmuntrack.org.au/trip-planner/track-sections/dwellingup/" }
+                ],
+                mapCoords: [-32.7167, 116.0667]
+            }
+        };
+        
+        // Packing List Data
+        const packingData = {
+            dad: {
+                emoji: "👨",
+                categories: [
+                    { name: "Big Four (Carrying)", items: ["Backpack 60-65L with padded hip belt", "Tent (shared)", "Sleeping bag (0°C rated)", "Sleeping mat"] },
+                    { name: "Clothing", items: ["Hiking boots (broken in!)", "2x hiking socks", "Long pants (synthetic)", "Long sleeve shirt", "Fleece jacket", "Rain jacket", "Sun hat", "Beanie & gloves", "Shorts", "Night clothes/thermals", "Spare underwear"] },
+                    { name: "Personal Gear", items: ["Head torch + batteries", "Water bottles (2L total)", "Personal first aid kit", "Blister kit (Fixomul)", "Sunscreen", "Insect repellent", "Toilet paper", "Small towel", "Toiletries (minimal)"] },
+                    { name: "Dad's Special Load", items: ["Extra food/snacks for family", "Camp shoes/sandals", "Camera", "Phone + power bank", "Daughter's heavier items if needed"] }
+                ]
+            },
+            mum: {
+                emoji: "👩",
+                categories: [
+                    { name: "Big Four", items: ["Backpack 50-55L with hip belt", "Sleeping bag (0°C rated)", "Sleeping mat"] },
+                    { name: "Clothing", items: ["Hiking boots (broken in!)", "2x hiking socks", "Long pants (synthetic)", "Long sleeve shirt", "Fleece jacket", "Rain jacket", "Sun hat", "Beanie & gloves", "Shorts", "Night clothes/thermals", "Spare underwear", "Sports bra"] },
+                    { name: "Personal Gear", items: ["Head torch + batteries", "Water bottles (2L total)", "Personal first aid kit", "Blister kit", "Sunscreen", "Insect repellent", "Toilet paper", "Small towel", "Toiletries", "Lip balm"] },
+                    { name: "Family Support", items: ["Extra snacks for daughter", "Wet wipes", "Hand sanitiser", "Small games/cards for camp"] }
+                ]
+            },
+            daughter: {
+                emoji: "👧",
+                categories: [
+                    { name: "Her Own Pack (max 5-6kg!)", items: ["Child's backpack 20-30L", "Sleeping bag (kid's size)", "Water bottle (1L)", "Her own snacks & treats"] },
+                    { name: "Clothing", items: ["Hiking shoes (broken in!)", "2x hiking socks", "Long pants", "Long sleeve shirt", "Warm fleece", "Rain jacket", "Sun hat", "Beanie", "Shorts", "PJs/thermals", "Spare underwear"] },
+                    { name: "Personal", items: ["Small torch", "Sunscreen (kid-friendly)", "Insect repellent", "Her own tissues"] },
+                    { name: "Fun Stuff", items: ["Nature journal + pencils", "Small toy/comfort item", "Binoculars (optional)", "Camera (if she has one)"] }
+                ]
+            },
+            shared: {
+                emoji: "🏕️",
+                categories: [
+                    { name: "Shelter & Cooking", items: ["Tent (lightweight, shared)", "Camping stove", "Fuel in marked bottle", "Lighter/matches (waterproof)", "Cooking pot", "Pot scrubber", "Cups/mugs x3", "Bowls x3", "Spoons x3"] },
+                    { name: "Food (2 days)", items: ["Day 1: Trail mix & muesli bars", "Day 1: Sandwiches/wraps", "Day 1: Fruit (apples)", "Day 1: Cheese & crackers", "Dinner: Dehydrated meals x3", "Dinner: Hot chocolate", "Day 2: Instant oats", "Day 2: Tea/coffee", "CHOCOLATE (morale!)"] },
+                    { name: "Navigation & Safety", items: ["Bibbulmun Track Map (Map 5)", "Whistle", "PLB if available", "Family first aid kit", "Emergency blanket"] },
+                    { name: "Miscellaneous", items: ["Rubbish bags", "Large plastic bag (pack liner)", "Water purification tablets", "Duct tape (small amount)", "Phone charger/power bank"] }
+                ]
+            }
+        };
+        
+        let currentPackingTab = 'dad';
+        let packingProgress = {};
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => document.getElementById('loader').classList.add('hidden'), 1500);
+            
+            AOS.init({ duration: 800, once: true, offset: 100 });
+            lucide.createIcons();
+            
+            new Swiper('.testimonial-swiper', {
+                slidesPerView: 1,
+                spaceBetween: 20,
+                pagination: { el: '.swiper-pagination', clickable: true },
+                breakpoints: { 768: { slidesPerView: 2 }, 1024: { slidesPerView: 3 } }
+            });
+            
+            initMap();
+            initPackingLists();
+            
+            window.addEventListener('scroll', function() {
+                const navbar = document.getElementById('navbar');
+                const scrollBtn = document.getElementById('scrollTopBtn');
+                if (window.scrollY > 100) {
+                    navbar.classList.add('bg-forest-900/95', 'backdrop-blur-lg', 'shadow-lg');
+                } else {
+                    navbar.classList.remove('bg-forest-900/95', 'backdrop-blur-lg', 'shadow-lg');
+                }
+                if (window.scrollY > 500) {
+                    scrollBtn.classList.remove('opacity-0', 'invisible');
+                } else {
+                    scrollBtn.classList.add('opacity-0', 'invisible');
+                }
+            });
+            
+            const savedDate = localStorage.getItem('bibbulmunTripDate');
+            if (savedDate) {
+                document.getElementById('tripDate').value = savedDate;
+                updateCountdown();
+            }
+        });
+        
+        function initPackingLists() {
+            const saved = localStorage.getItem('bibbulmunPacking');
+            if (saved) {
+                packingProgress = JSON.parse(saved);
+            } else {
+                Object.keys(packingData).forEach(person => {
+                    packingProgress[person] = {};
+                    packingData[person].categories.forEach(cat => {
+                        cat.items.forEach(item => { packingProgress[person][item] = false; });
+                    });
+                });
+            }
+            renderPackingList();
+            updateAllProgress();
+        }
+        
+        function switchPackingTab(tab) {
+            currentPackingTab = tab;
+            document.querySelectorAll('.packing-tab').forEach(t => {
+                t.classList.remove('bg-forest-500', 'text-white');
+                t.classList.add('bg-forest-100');
+                t.querySelectorAll('p').forEach(p => p.classList.remove('text-white', 'opacity-80', 'opacity-60'));
+                t.querySelectorAll('p').forEach(p => p.classList.add('text-forest-900', 'text-forest-600', 'text-forest-500'));
+            });
+            const activeTab = document.getElementById(`tab-${tab}`);
+            activeTab.classList.remove('bg-forest-100');
+            activeTab.classList.add('bg-forest-500', 'text-white');
+            activeTab.querySelectorAll('p').forEach(p => {
+                p.classList.remove('text-forest-900', 'text-forest-600', 'text-forest-500');
+                p.classList.add('text-white', 'opacity-80');
+            });
+            renderPackingList();
+        }
+        
+        function renderPackingList() {
+            const data = packingData[currentPackingTab];
+            let html = `<div class="space-y-8">`;
+            
+            data.categories.forEach(cat => {
+                const catItems = cat.items;
+                const catChecked = catItems.filter(item => packingProgress[currentPackingTab]?.[item]).length;
+                const catPercent = Math.round((catChecked / catItems.length) * 100);
+                const isComplete = catPercent === 100;
+                
+                html += `
+                    <div class="bg-white rounded-2xl p-6 shadow-lg border ${isComplete ? 'border-forest-400 bg-forest-50/50' : 'border-forest-100'} transition-all">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-display text-xl font-bold text-forest-900 flex items-center space-x-2">
+                                <span>${data.emoji}</span>
+                                <span>${cat.name}</span>
+                                ${isComplete ? '<span class="text-forest-500 text-sm ml-2">✓ Complete!</span>' : ''}
+                            </h3>
+                            <div class="flex items-center space-x-3">
+                                <div class="w-24 h-2 bg-forest-100 rounded-full overflow-hidden">
+                                    <div class="h-full bg-forest-500 rounded-full transition-all duration-500" style="width: ${catPercent}%"></div>
+                                </div>
+                                <span class="text-sm font-medium ${isComplete ? 'text-forest-600' : 'text-forest-400'}">${catChecked}/${catItems.length}</span>
+                            </div>
+                        </div>
+                        <div class="grid sm:grid-cols-2 gap-3">`;
+                
+                cat.items.forEach(item => {
+                    const checked = packingProgress[currentPackingTab]?.[item] || false;
+                    html += `
+                        <label class="flex items-center space-x-3 p-3 rounded-xl hover:bg-forest-50 transition cursor-pointer group ${checked ? 'bg-forest-50' : ''}">
+                            <input type="checkbox" class="custom-checkbox" ${checked ? 'checked' : ''} onchange="toggleItem('${currentPackingTab}', '${item.replace(/'/g, "\\'")}')">
+                            <span class="text-forest-800 ${checked ? 'line-through text-forest-400' : ''} group-hover:text-forest-600 transition">${item}</span>
+                        </label>`;
+                });
+                
+                html += `</div></div>`;
+            });
+            
+            html += `</div>`;
+            document.getElementById('packingContent').innerHTML = html;
+        }
+        
+        function toggleItem(person, item) {
+            packingProgress[person][item] = !packingProgress[person][item];
+            localStorage.setItem('bibbulmunPacking', JSON.stringify(packingProgress));
+            
+            // Check if category just completed
+            const data = packingData[person];
+            data.categories.forEach(cat => {
+                if (cat.items.includes(item)) {
+                    const catChecked = cat.items.filter(i => packingProgress[person]?.[i]).length;
+                    if (catChecked === cat.items.length && packingProgress[person][item]) {
+                        confetti({ particleCount: 30, spread: 50, origin: { y: 0.7 }, colors: ['#22c55e', '#16a34a', '#15803d'] });
+                    }
+                }
+            });
+            
+            updateAllProgress();
+            renderPackingList();
+            
+            // Check if all complete
+            const totalChecked = Object.values(packingProgress).reduce((sum, p) => sum + Object.values(p).filter(v => v).length, 0);
+            const totalItems = Object.values(packingProgress).reduce((sum, p) => sum + Object.keys(p).length, 0);
+            
+            if (totalChecked === totalItems) {
+                confetti({ particleCount: 150, spread: 100, origin: { y: 0.6 } });
+                setTimeout(() => alert('🎉 Amazing! You\'re fully packed and ready for your Bibbulmun adventure!'), 500);
+            }
+        }
+        
+        function updateAllProgress() {
+            Object.keys(packingData).forEach(person => {
+                const items = Object.keys(packingProgress[person] || {});
+                const checked = items.filter(item => packingProgress[person][item]).length;
+                const percent = items.length ? Math.round((checked / items.length) * 100) : 0;
+                document.getElementById(`progress-${person}`).textContent = `${percent}% packed`;
+            });
+            
+            const totalChecked = Object.values(packingProgress).reduce((sum, p) => sum + Object.values(p).filter(v => v).length, 0);
+            const totalItems = Object.values(packingProgress).reduce((sum, p) => sum + Object.keys(p).length, 0);
+            const overallPercent = totalItems ? Math.round((totalChecked / totalItems) * 100) : 0;
+            
+            document.getElementById('overallProgressText').textContent = `${overallPercent}%`;
+            const circle = document.getElementById('overallProgressRing');
+            const circumference = 2 * Math.PI * 26;
+            circle.style.strokeDashoffset = circumference - (overallPercent / 100) * circumference;
+        }
+        
+        function initMap() {
+            const map = L.map('trailMap').setView([-33.5, 116.2], 8);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
+            
+            const icons = {
+                recommended: L.divIcon({ html: '<div style="background:#facc15;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;border:2px solid white;box-shadow:0 2px 8px rgba(0,0,0,0.3)">⭐</div>', className: '', iconSize: [32, 32], iconAnchor: [16, 16] }),
+                trail: L.divIcon({ html: '<div style="background:#22c55e;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;border:2px solid white;box-shadow:0 2px 8px rgba(0,0,0,0.3)">🥾</div>', className: '', iconSize: [32, 32], iconAnchor: [16, 16] }),
+                home: L.divIcon({ html: '<div style="background:#3b82f6;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;border:2px solid white;box-shadow:0 2px 8px rgba(0,0,0,0.3)">🏠</div>', className: '', iconSize: [32, 32], iconAnchor: [16, 16] })
+            };
+            
+            L.marker([-34.3833, 115.9500], { icon: icons.recommended }).bindPopup('<div class="p-2"><h3 class="font-bold">⭐ One Tree Bridge</h3><p class="text-sm">TOP PICK - 8km</p><button onclick="openTrailModal(\'oneTree\')" class="bg-green-600 text-white px-3 py-1 rounded mt-2 text-sm">View Details</button></div>').addTo(map);
+            L.marker([-33.3667, 116.1500], { icon: icons.trail }).bindPopup('<div class="p-2"><h3 class="font-bold">Harris Dam Loop</h3><p class="text-sm">6.4km return, Easy</p><button onclick="openTrailModal(\'harrisDam\')" class="bg-green-600 text-white px-3 py-1 rounded mt-2 text-sm">View Details</button></div>').addTo(map);
+            L.marker([-32.7167, 116.0667], { icon: icons.trail }).bindPopup('<div class="p-2"><h3 class="font-bold">Dwellingup → Murray</h3><p class="text-sm">13km, Moderate</p><button onclick="openTrailModal(\'murray\')" class="bg-green-600 text-white px-3 py-1 rounded mt-2 text-sm">View Details</button></div>').addTo(map);
+            L.marker([-32.5269, 115.7217], { icon: icons.home }).bindPopup('<div class="p-2"><h3 class="font-bold">🏠 Mandurah</h3><p class="text-sm">Your starting point</p></div>').addTo(map);
+        }
+        
+        function openTrailModal(trailId) {
+            const trail = trailData[trailId];
+            const modal = document.getElementById('trailModal');
+            
+            document.getElementById('trailModalContent').innerHTML = `
+                <div class="relative">
+                    <img src="${trail.images[0].url}" alt="${trail.name}" class="w-full h-64 object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
+                    <div class="absolute bottom-0 left-0 right-0 p-6">
+                        ${trailId === 'oneTree' ? '<span class="bg-yellow-400 text-yellow-900 px-3 py-1 rounded-full text-sm font-bold mb-2 inline-block">⭐ TOP PICK</span>' : ''}
+                        <h2 class="font-display text-3xl font-bold text-white">${trail.name}</h2>
+                        <p class="text-white/80">${trail.tagline}</p>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                        <div class="bg-forest-50 rounded-xl p-4 text-center">
+                            <p class="text-2xl mb-1">📏</p>
+                            <p class="font-bold text-forest-900">${trail.distance}</p>
+                        </div>
+                        <div class="bg-forest-50 rounded-xl p-4 text-center">
+                            <p class="text-2xl mb-1">⛰️</p>
+                            <p class="font-bold text-forest-900">${trail.difficulty}</p>
+                        </div>
+                        <div class="bg-forest-50 rounded-xl p-4 text-center">
+                            <p class="text-2xl mb-1">🌙</p>
+                            <p class="font-bold text-forest-900">${trail.duration}</p>
+                        </div>
+                        <div class="bg-forest-50 rounded-xl p-4 text-center">
+                            <p class="text-2xl mb-1">🚗</p>
+                            <p class="font-bold text-forest-900 text-sm">${trail.driveFromMandurah}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <h3 class="font-display text-xl font-bold text-forest-900 mb-3">✨ Trail Highlights</h3>
+                        <ul class="space-y-2 text-forest-700">${trail.highlights.map(h => `<li class="flex items-start space-x-2"><span class="text-forest-500">✓</span><span>${h}</span></li>`).join('')}</ul>
+                    </div>
+                    
+                    <div class="mb-6 bg-forest-50 rounded-2xl p-4">
+                        <h3 class="font-display text-lg font-bold text-forest-900 mb-2">🏕️ ${trail.shelter.name}</h3>
+                        <div class="grid grid-cols-2 gap-2 text-sm">${trail.shelter.features.map(f => `<span class="text-forest-700">• ${f}</span>`).join('')}</div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <h3 class="font-display text-xl font-bold text-forest-900 mb-3">🚗 Driving Directions</h3>
+                        <ol class="space-y-2 text-forest-700">${trail.directions.map((d, i) => `<li class="flex items-start space-x-2"><span class="bg-forest-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm flex-shrink-0">${i + 1}</span><span>${d}</span></li>`).join('')}</ol>
+                    </div>
+                    
+                    <div class="mb-6 bg-yellow-50 rounded-2xl p-4 border border-yellow-200">
+                        <h3 class="font-display text-lg font-bold text-forest-900 mb-2">💡 Pro Tips</h3>
+                        <ul class="space-y-2 text-forest-700">${trail.tips.map(t => `<li class="flex items-start space-x-2"><span>💡</span><span>${t}</span></li>`).join('')}</ul>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <h3 class="font-display text-xl font-bold text-forest-900 mb-3">📖 Read More</h3>
+                        <div class="space-y-2">${trail.blogLinks.map(l => `<a href="${l.url}" target="_blank" class="flex items-center justify-between p-3 bg-forest-50 rounded-xl hover:bg-forest-100 transition"><span class="font-medium text-forest-800">${l.name}</span><span class="text-forest-400">↗</span></a>`).join('')}</div>
+                    </div>
+                    
+                    <div class="flex flex-wrap gap-3">
+                        <button onclick="closeTrailModal(); scrollToPacking()" class="bg-forest-500 hover:bg-forest-600 text-white px-6 py-3 rounded-full font-medium transition">Start Packing</button>
+                        <button onclick="closeTrailModal()" class="border border-forest-300 text-forest-700 px-6 py-3 rounded-full font-medium hover:bg-forest-50 transition">Compare Trails</button>
+                    </div>
+                </div>`;
+            
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            lucide.createIcons();
+        }
+        
+        function closeTrailModal() {
+            document.getElementById('trailModal').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+        
+        function scrollToPacking() { document.getElementById('packing').scrollIntoView({ behavior: 'smooth' }); }
+        function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        function toggleMobileMenu() { document.getElementById('mobileMenu').classList.toggle('translate-x-full'); }
+        
+        function resetChecklist() {
+            if (confirm('Reset all packing lists? This cannot be undone.')) {
+                localStorage.removeItem('bibbulmunPacking');
+                packingProgress = {};
+                Object.keys(packingData).forEach(person => {
+                    packingProgress[person] = {};
+                    packingData[person].categories.forEach(cat => {
+                        cat.items.forEach(item => { packingProgress[person][item] = false; });
+                    });
+                });
+                renderPackingList();
+                updateAllProgress();
+            }
+        }
+        
+        function printChecklist() {
+            let html = '<html><head><title>Bibbulmun Packing List</title><style>body{font-family:Arial;padding:20px}h1{color:#166534}h2{color:#15803d;margin-top:20px}.item{padding:5px 0;border-bottom:1px solid #eee}.checked{text-decoration:line-through;color:#999}</style></head><body><h1>🥾 Bibbulmun Track Packing Checklist</h1>';
+            Object.keys(packingData).forEach(person => {
+                const data = packingData[person];
+                html += `<h2>${data.emoji} ${person.charAt(0).toUpperCase() + person.slice(1)}</h2>`;
+                data.categories.forEach(cat => {
+                    html += `<h3>${cat.name}</h3>`;
+                    cat.items.forEach(item => {
+                        const checked = packingProgress[person]?.[item] ? 'checked' : '';
+                        html += `<div class="item ${checked}">${packingProgress[person]?.[item] ? '☑' : '☐'} ${item}</div>`;
+                    });
+                });
+            });
+            html += '</body></html>';
+            const w = window.open('', '_blank');
+            w.document.write(html);
+            w.document.close();
+            w.print();
+        }
+        
+        let countdownInterval;
+        function updateCountdown() {
+            const dateInput = document.getElementById('tripDate');
+            const display = document.getElementById('countdownDisplay');
+            if (!dateInput.value) { display.classList.add('hidden'); return; }
+            localStorage.setItem('bibbulmunTripDate', dateInput.value);
+            display.classList.remove('hidden');
+            if (countdownInterval) clearInterval(countdownInterval);
+            
+            function update() {
+                const tripDate = new Date(dateInput.value + 'T06:00:00');
+                const now = new Date();
+                const diff = tripDate - now;
+                
+                if (diff <= 0) {
+                    document.getElementById('countdownDays').textContent = '0';
+                    document.getElementById('countdownHours').textContent = '0';
+                    document.getElementById('countdownMins').textContent = '0';
+                    document.getElementById('countdownMessage').textContent = "🎉 Your adventure is TODAY!";
+                    return;
+                }
+                
+                document.getElementById('countdownDays').textContent = Math.floor(diff / (1000 * 60 * 60 * 24));
+                document.getElementById('countdownHours').textContent = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                document.getElementById('countdownMins').textContent = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                document.getElementById('countdownMessage').textContent = days <= 7 ? "⏰ Getting close! Finish packing!" : days <= 14 ? "📋 Two weeks to go - start gathering gear!" : "🗓️ Plenty of time to plan!";
+            }
+            
+            update();
+            countdownInterval = setInterval(update, 60000);
+        }
+        
+        function shareViaEmail() {
+            const subject = encodeURIComponent('Our Bibbulmun Track Family Adventure Plan!');
+            const body = encodeURIComponent(`Hey!\n\nI've been planning our family hiking trip on the Bibbulmun Track!\n\n🥾 Best Trail: One Tree Bridge → Boarding House (8km)\n📅 Best Time: Late April or September-October\n🚗 Drive: 3.5 hours from Mandurah\n\nCan't wait for our adventure! 🌲`);
+            window.location.href = `mailto:?subject=${subject}&body=${body}`;
+        }
+        
+        function copyLink() {
+            navigator.clipboard.writeText(window.location.href).then(() => alert('✅ Link copied!')).catch(() => alert('URL: ' + window.location.href));
+        }
+        
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTrailModal(); });
+    </script>
+</body>
+</html>
